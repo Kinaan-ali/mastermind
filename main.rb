@@ -4,6 +4,6 @@
 # ○
 # ●
 require_relative 'lib/game.rb'
-game = Game.new("Human", "Human")
+game = Game.new("Huma", "Human")
 game.play
 

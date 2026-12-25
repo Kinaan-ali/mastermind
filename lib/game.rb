@@ -23,27 +23,26 @@ class Game
     @codeMaker_type = code_maker
     @codeBreaker_type = code_breaker
     @overall_board = Array.new(10) {Array.new(4)}
-
   end
     
   def play
-    
-      assign_roles
-      while @@guesses <= 10
-        @@spots = 0
-        while @@spots < 4
-          display = Display.new(@overall_board)
-          display.board
-          @codeBreaker_choice = @code_breaker.choice
-          colour = choose_colour(@codeBreaker_choice[1])
-          chosen_index = @codeBreaker_choice[0] - 1
-          @overall_board[@@counter][chosen_index] = Paint['●', colour]
-          @@spots += 1
-        end
-        @code_breaker.reset
-        p @code_breaker.choices
-        @@counter -= 1
+    assign_roles
+    @code_maker.makeCode
+    while @@guesses <= 10
+      @@spots = 0
+      while @@spots < 4
+        display = Display.new(@overall_board)
+        display.board
+        @codeBreaker_choice = @code_breaker.choice
+        colour = choose_colour(@codeBreaker_choice[1])
+        chosen_index = @codeBreaker_choice[0] - 1
+        @overall_board[@@counter][chosen_index] = Paint['●', colour]
+        @@spots += 1
       end
+      @code_breaker.reset
+      
+      @@counter -= 1
+    end
   end
 
   def assign_roles
