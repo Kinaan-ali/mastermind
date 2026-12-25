@@ -1,53 +1,45 @@
 class Display
-  def initialize(board)
+  def initialize(board, feedback)
     @overall_board = board
-    # turn_array is a counter for the indexes of the arrays that arre within the overall_board array, so the main index
-    # overall_board[turn_array] => [0, 1, 2..]. guesses_array is for the indexes of the array thats in the bigger array
-    # overall_board[turn_array[guesses_array]] => [[0, 1, 2...], [0, 1, 2...], ...]
-    @@turn_array = 0
-    @@guesses_array = 0
+    @feedback = feedback
+    # guesses_array is for the indexes of the array thats in the bigger array
+    # overall_board[value[guesses_array]] => [[0, 1, 2...], [0, 1, 2...], ...]. value is the variable used in the method 
+    @guesses_array = 0
+    @@feedback_array = 0
   end
   def board
-    
-    @@counter = 0
+    @counter = 0
     while true
-      @position = @@guesses_array + 1
-      if @@counter == 4
+      @position = @guesses_array + 1
+      if @counter == 4
         break
       end
+      # it goes in the overall_board array (the big array) prints the first index of the nested array and goes to the next one,
+      # loop back 4 times as the index of the nested aray increments
       @overall_board.each_with_index do |value, index| 
-        if value[@@guesses_array].nil?
+        if value[@guesses_array].nil?
           print '| '
           print ' ' + @position.to_s + '  '
         else
           print '| '
-          print ' ' + value[@@guesses_array] + '  '
+          print ' ' + value[@guesses_array] + '  '
         end
       end
       puts ' '
-      @@guesses_array += 1
-      @@counter += 1
+      @guesses_array += 1
+      @counter += 1
     end
     60.times do
       print '-'
     end
     puts ' '
-    @@counter = 0
-    while true
-      if @@counter == 2
-        break
+    @counter = 0
+    2.times do |pair_index|
+      i = pair_index * 2
+      @feedback.each do |row|
+        print "| #{row[i]} #{row[i + 1]} "
       end
-      @overall_board.each_with_index do |value, index|
-        if (index + 1) % 2 == 0
-          print '|'
-          print ' ○ ○ '
-        else
-          print '| ○ ○ '
-        end
-        
-      end
-      puts ' '
-      @@counter += 1
+      puts " "
     end
   end
 end

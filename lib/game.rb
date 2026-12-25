@@ -23,22 +23,27 @@ class Game
     @codeMaker_type = code_maker
     @codeBreaker_type = code_breaker
     @overall_board = Array.new(10) {Array.new(4)}
+    @feedback = Array.new(10) {Array.new(4, '○')}
   end
     
   def play
     assign_roles
-    @code_maker.makeCode
+    @code_maker.make_code
+    @@code = @code_maker.code
     while @@guesses <= 10
       @@spots = 0
       while @@spots < 4
-        display = Display.new(@overall_board)
+        display = Display.new(@overall_board, @feedback)
         display.board
+        p @code_maker.code
         @codeBreaker_choice = @code_breaker.choice
         colour = choose_colour(@codeBreaker_choice[1])
         chosen_index = @codeBreaker_choice[0] - 1
         @overall_board[@@counter][chosen_index] = Paint['●', colour]
         @@spots += 1
+        
       end
+      give_feedback(@code_breaker.choices, @feedback[@@counter])
       @code_breaker.reset
       
       @@counter -= 1
@@ -74,6 +79,34 @@ class Game
     elsif colour_choice == "magenta"
       return MAGENTA
     end
+  end
+
+  def give_feedback(choices, feedback)
+    code_copy = @@code.dup
+    choices_copy = choices.dup
+    result = []
+    choices_copy.each_with_index do |colour, index|
+      if code_copy[index] == colour
+        result.push(Paint['●', RED])
+        code_copy[index] = nil
+        choices_copy[index] = nil
+      end
+    end
+
+    choices_copy.each_with_index do |colour, index|
+      if !colour.nil?
+        code_copy.each_with_index do |code_colour, code_index|
+          if colour == code_colour && !code_colour.nil?
+            result.push(Paint['●', WHITE])
+            code_copy[code_index] = nil
+            break
+          end
+        end
+      end
+    end
+
+    result.each_with_index {|peg, index| feedback[index] = peg}
+
   end
 
 
