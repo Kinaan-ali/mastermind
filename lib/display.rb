@@ -1,4 +1,15 @@
+
 class Display
+  require_relative 'game.rb'
+  include ChooseColour
+  RED = '#FF0000'
+  ORANGE = '#ff8700'
+  YELLOW = '#FFD700'
+  GREEN = '#008000'
+  BLUE = '#0000FF'
+  MAGENTA = '#8B008B'
+  ORANGE_RED = '#FF4500'
+  WHITE = '#FFFFFF'
   def initialize(board, feedback)
     @overall_board = board
     @feedback = feedback
@@ -40,6 +51,14 @@ class Display
         print "| #{row[i]} #{row[i + 1]} "
       end
       puts " "
+    end
+  end
+
+  def code_display(code)
+    @code = code
+    @code.each do |value|
+      colour = choose_colour(value)
+      puts Paint['●', colour]
     end
   end
 end
