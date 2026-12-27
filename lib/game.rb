@@ -49,7 +49,7 @@ class Game
     @code_maker.make_code
     @@code = @code_maker.code
     # changed guesses from 10 to 4only for testing
-    while @@guesses < 3
+    while @@guesses < 4
       @@spots = 0
       # seperate code for human player and code for bot
       if @code_breaker.class.name == "Human"
@@ -71,6 +71,7 @@ class Game
         display.board
         @code_breaker.choice
         @bot_choices = @code_breaker.choices
+        p "round choices: "
         p @bot_choices
         @bot_choices.each_with_index do |value, index|
           @overall_board[@@counter][index] = Paint['●', value]
@@ -84,7 +85,6 @@ class Game
         display.code_display(@@code)
         break
       end
-      p won
       if @code_breaker.class.name == "Bot"
         @code_breaker.recieve_feedback(won[1])
       end

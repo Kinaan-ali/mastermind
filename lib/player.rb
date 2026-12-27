@@ -13,6 +13,7 @@ class Player
   def initialize(id)
     @id = id
     @choices = Array.new(4)
+    @past_choices = []
   end
   
   def id

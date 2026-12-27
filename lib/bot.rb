@@ -1,10 +1,17 @@
 require_relative 'player.rb'
 class Bot < Player
   COLOURS = ["red", "orange", "yellow", "green", "blue", "magenta"]
-  @@rounds = 0
-  @@pegs_chosen = 0
-  @@feedback = []
-  @@game_choices = []
+  def initialize(id)
+    super
+    @positions_hash = {}
+    @@rounds = 0
+    @@position = 0
+    @wrong_colours = []
+    @maybe_correct_colours = []
+    @fixed_colours = []
+    @feedback = []
+    @game_choices = {}
+  end
   def make_code
     # select random number, then that random number is the chosen colour from the array by using it as an index, 
     # then use another random number to choose its new index in the code array
@@ -27,72 +34,89 @@ class Bot < Player
   end
 
   def recieve_feedback(feedback)
-    @@feedback = feedback
+    @feedback = feedback
     p "FEEDBACK"
-    p @@feedback
+    
   end
 
   def choice
-    @wrong_colours = []
-    @maybe_correct_colours = []
+    index = 0
+    number_of_correct_colours = 0
+    p @feedback
+    p "past choices"
+    p @past_choices
+    p @game_choices.keys.last
+    @game_choices[@@rounds]
     @maybe_correct_colours.uniq
     @wrong_colours.uniq
-    @@game_choices.uniq
-    if @@rounds < 1
-      2.times do
-        @choices[@@pegs_chosen] = COLOURS[0]
-        @@game_choices << COLOURS[0]
-        @@pegs_chosen += 1
+    @fixed_colours.uniq
+    @past_choices.uniq
+    p "start of method: rounds:"
+    p @@rounds
+    @feedback.each do |value|
+      if value == "correct position"
+        number_of_correct_colours += 1
       end
-      2.times do
-        @choices[@@pegs_chosen] = COLOURS[3]
-        @@game_choices << COLOURS[3]
-        @@pegs_chosen += 1
-      end
-      @@pegs_chosen = 0
-      @@rounds += 1
     end
-    if @@feedback.include?("correct position")
-      @maybe_correct_colours << @@game_choices[0]
-      @maybe_correct_colours << @@game_choices[1]
-      placement_colour = COLOURS[rand(1..6)]
-      while @maybe_correct_colours.include?(placement_colour)
-        placement_colour = COLOURS[rand(1..6)]
+    if @feedback.empty? 
+      4.times do
+        @choices[index] = COLOURS[@@position]
+        index += 1
       end
-      @choices[2] = @maybe_correct_colours[0]
-      @choices[3] = @maybe_correct_colours[0]
-      @choices[0] = placement_colour
-      @choices[1] = placement_colour
-    elsif @@feedback.include?("wrong position")
-      @maybe_correct_colours << @@game_choices[0]
-      @maybe_correct_colours << @@game_choices[1]
-      if @wrong_colours.empty?
-        placement_colour = COLOURS[rand(1..6)]
-        while @maybe_correct_colours.include?(placement_colour)
-          placement_colour = COLOURS[rand(1..6)]
-        end
+      if @@position > 0
+        @wrong_colours << @past_choices.last
+      end
+    elsif @feedback.include?("correct position") && @@position > 0
+      if (@@rounds - @game_choices.keys.last) == 1 && !@past_choices.all?(@past_choices.first)
+        @positions_hash[@choices.find_index(@fixed_colours.last)] = @fixed_colours.last
       else
-        placement_colour = @wrong_colours[0]
+        @fixed_colours << @past_choices.last
+        number_of_correct_colours.times do
+          @choices[index] = @fixed_colours.last
+          index += 1
+        end
+        (4 - number_of_correct_colours).times do
+          @choices[index] = @wrong_colours.last
+          index += 1
+        end
       end
-      @choices[0] = @maybe_correct_colours[0]
-      @choices[1] = @maybe_correct_colours[0]
-      @choices[2] = placement_colour
-      @choices[3] = placement_colour
-    else
-      @wrong_colours << @@game_choices[0]
-      @wrong_colours << @@game_choices[1]
+    elsif @feedback.include?("wrong position") && @@position > 0
+      last_position = @game_choices[@@rounds - 1].find_index(@fixed_colours.last)
+      colour_index = COLOURS.find_index(@fixed_colours.last) + 1
+      colour = COLOURS[colour_index]
+      if @wrong_colours.include?(colour)
+        colour = COLOURS[colour_index + 1]
+      end
+      @choices[last_position + 1] = @fixed_colours.last
+      @choices[last_position] = colour
+      2.times do
+        @choices.each_with_index do |value, index|
+          if value.nil?
+            @choices[index] = @wrong_colours.last
+          end
+        end
+      end
       
     end
+  
+  ##hash!!!
+    if @@rounds > 0
+      @game_choices[@@rounds] = @past_choices
+    end
+    @@position += 1
+    @past_choices = @choices.dup
+    @@rounds += 1
+    p "fixed: "
+    p @fixed_colours
+    p "position: "
+    p @@position
     p "maybe correct: "
     p @maybe_correct_colours
     p "wrong colours: "
     p @wrong_colours
     p "choices: "
-    p @@game_choices
-  end
-
-
-
-
-  
+    p @game_choices
+    p "positions hash: "
+    p @positions_hash
+  end 
 end
