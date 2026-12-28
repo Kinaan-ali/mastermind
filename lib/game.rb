@@ -1,7 +1,4 @@
 # bundle exec ruby main.rb
-# ○
-# ●
-# 
 module ChooseColour
   RED = '#FF0000'
   ORANGE = '#ff8700'
@@ -48,13 +45,10 @@ class Game
     assign_roles
     @code_maker.make_code
     @@code = @code_maker.code
-    # changed guesses from 10 to 4only for testing
-    while @@guesses < 4
+    while @@guesses < 10
       @@spots = 0
-      # seperate code for human player and code for bot
       if @code_breaker.class.name == "Human"
         while @@spots < 4
-          p @@code
           display = Display.new(@overall_board, @feedback)
           display.board
           @codeBreaker_choice = @code_breaker.choice
@@ -71,28 +65,30 @@ class Game
         display.board
         @code_breaker.choice
         @bot_choices = @code_breaker.choices
-        p "round choices: "
-        p @bot_choices
         @bot_choices.each_with_index do |value, index|
           @overall_board[@@counter][index] = Paint['●', value]
         end
       end
       won = give_feedback(@code_breaker.choices, @feedback[@@counter])
+      if @code_breaker.class.name == "Bot"
+        @code_breaker.recieve_feedback(won[1])
+      end
       if won[0] == 1
         display = Display.new(@overall_board, @feedback)
         display.board
-        puts "You guessed correctly!"
+        if @code_breaker.class.name == "Bot"
+          puts "Computer guessed in " + (@@guesses + 1).to_s + " rounds"
+        else
+          puts "You guessed correctly!"
+        end
         display.code_display(@@code)
         break
-      end
-      if @code_breaker.class.name == "Bot"
-        @code_breaker.recieve_feedback(won[1])
       end
       @code_breaker.reset
       @@counter -= 1
       @@guesses += 1
     end
-    if @@guesses == 4
+    if @@guesses == 10
       display = Display.new(@overall_board, @feedback)
       display.board
       puts "Ran out of guesses."
